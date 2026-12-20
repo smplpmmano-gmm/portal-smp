@@ -49,7 +49,7 @@
   <iframe
     src="https://script.google.com/macros/s/AKfycbxbLuXeASCYVBOChDc1DlTqSg3sKhTNOQjRxsL6cPJZdJfZdqZszQo6BeIDxtxcRlGV/exec"
     onload="document.getElementById('loading').classList.add('fade')"
-    allowfullscreen>
+    allow="camera; fullscreen" allowfullscreen>
   </iframe>
   <script>(function(){var K='portal_sesi_tetap',B=12*60*60*1000;window.addEventListener('message',function(ev){var d=ev.data;if(!d||!d.tipe)return;var f=document.querySelector('iframe');if(!f||ev.source!==f.contentWindow)return;try{if(d.tipe==='portal_sesi_simpan'){localStorage.setItem(K,JSON.stringify({t:Date.now(),data:d.data}));}else if(d.tipe==='portal_sesi_hapus'){localStorage.removeItem(K);}else if(d.tipe==='portal_sesi_minta'){var s=null,r=localStorage.getItem(K);if(r){var o=JSON.parse(r);if(Date.now()-o.t<B)s=o.data;else localStorage.removeItem(K);}f.contentWindow.postMessage({tipe:'portal_sesi_kirim',data:s},'*');}}catch(e){}});})();</script>
 </body>
