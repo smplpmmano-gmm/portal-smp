@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerbang - Portal SMP LPM Mano</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#F3FAF4;color:#1A1A1A;min-height:100vh}
+header{background:linear-gradient(135deg,#1B7A3A,#14532D);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header b{font-size:17px;display:block}
+header small{opacity:.85;font-size:12px}
+header a{color:#fff;font-size:13px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.18);padding:8px 12px;border-radius:10px;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1.5px solid #E0E8E0;border-radius:14px;padding:14px;margin-bottom:14px}
+.card h3{font-size:14px;color:#14532D;margin-bottom:10px}
+.info{font-size:13px;color:#555;line-height:1.55;margin-bottom:12px}
+.info.libur{background:#FEF3C7;color:#92400E;padding:10px 12px;border-radius:10px;font-weight:700}
+.jenis{display:flex;gap:8px;margin-bottom:12px}
+.jenis button{flex:1;border:2px solid #CDE9D3;background:#fff;border-radius:12px;padding:14px;font-size:16px;font-weight:800;font-family:inherit;color:#14532D;cursor:pointer}
+.jenis button.aktif{background:#1B7A3A;border-color:#1B7A3A;color:#fff}
+.kam{position:relative;background:#0b1a10;border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-height:360px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.kam video{width:100%;height:100%;object-fit:cover;display:none}
+.kam.nyala video{display:block}
+.kam-pesan{position:absolute;color:#CDE9D3;font-size:13px;text-align:center;padding:14px}
+.kam.nyala .kam-pesan{display:none}
+.btn{background:#1B7A3A;color:#fff;border:none;border-radius:10px;padding:11px 18px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+.btn.lebar{width:100%}
+.btn.abu{background:#fff;color:#14532D;border:1.5px solid #CDE9D3}
+.hasil{border-radius:12px;padding:14px;text-align:center;font-size:14px;background:#F3FAF4;color:#14532D;margin-top:10px;border:1.5px solid #CDE9D3}
+.hasil b{display:block;font-size:21px;margin-bottom:2px}
+.hasil.ok{background:#DCFCE7;border-color:#22C55E}
+.hasil.sudah{background:#FEF9C3;border-color:#EAB308;color:#713F12}
+.hasil.gagal{background:#FEE2E2;border-color:#EF4444;color:#7F1D1D}
+.manual{display:flex;gap:8px}
+.manual input{flex:1;min-width:0;border:1.5px solid #E0E8E0;border-radius:10px;padding:11px 12px;font-size:15px;font-family:inherit}
+.sub{font-size:12px;color:#666;line-height:1.5}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #E0E8E0;font-size:13px}
+.baris small{color:#666}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.badge.datang{background:#DCFCE7;color:#14532D}
+.badge.pulang{background:#FEF3C7;color:#92400E}
+#tolak{display:none;text-align:center;padding:40px 20px}
+#tolak h2{color:#14532D;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+<div><b>🚪 Gerbang</b><small id="who">Memuat…</small></div>
+<a href="/">← Portal</a>
+</header>
+<main>
+<div id="tolak">
+<h2>Silakan login dulu</h2>
+<p class="sub" style="font-size:14px;margin-bottom:16px">Halaman ini hanya untuk guru dan admin. Buka portal, login, lalu kembali ke halaman ini. Sesi login berlaku 12 jam.</p>
+<a class="btn" href="/" style="text-decoration:none;display:inline-block">Buka Portal</a>
+<p class="sub" id="tolak-det" style="margin-top:14px"></p>
+</div>
+<div id="app">
+<div class="card">
+<div id="info" class="info">Memuat…</div>
+<div class="jenis">
+<button id="j-datang" class="aktif" onclick="setJenis('datang')">🌅 Datang</button>
+<button id="j-pulang" onclick="setJenis('pulang')">🏠 Pulang</button>
+</div>
+<div class="kam" id="kam">
+<video id="video" playsinline muted autoplay></video>
+<canvas id="canvas" style="display:none"></canvas>
+<div class="kam-pesan" id="kam-pesan">Kamera belum dinyalakan</div>
+</div>
+<button class="btn lebar" id="btn-kam" onclick="toggleKamera()">📷 Nyalakan Kamera</button>
+<div id="hasil" class="hasil">Arahkan QR kartu siswa ke kamera</div>
+</div>
+<div class="card">
+<h3>Kode manual / alat scan USB</h3>
+<div class="manual">
+<input type="text" id="manual" placeholder="NISN siswa atau isi QR" onkeydown="if(event.key==='Enter'){manual()}">
+<button class="btn" onclick="manual()">Catat</button>
+</div>
+<div class="sub" style="margin-top:6px">Kalau kartu tertinggal: ketik NISN siswa lalu Catat.</div>
+</div>
+<div class="card">
+<h3>Pindaian terakhir</h3>
+<div id="riwayat"></div>
+<div id="antrian" class="sub" style="margin-top:8px"></div>
+</div>
+<div class="card">
+<h3>Belum dipindai</h3>
+<button class="btn abu lebar" onclick="rekap()">Lihat siswa yang belum dipindai</button>
+<div id="rekap" style="margin-top:10px"></div>
+</div>
+</div>
+</main>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbxbLuXeASCYVBOChDc1DlTqSg3sKhTNOQjRxsL6cPJZdJfZdqZszQo6BeIDxtxcRlGV/exec';
+var jenis='datang',peta={},stream=null,loop=null,detector=null,sibuk=false,mengirim=false,liburAktif=false,jedaKode='',jedaWaktu=0,mem={},user=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function baca(k,d){try{var v=localStorage.getItem(k);if(v)return JSON.parse(v)}catch(e){}return mem[k]!==undefined?mem[k]:d}
+function simpan(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function waktu(){var iso=new Date(Date.now()+32400000).toISOString();return{tgl:iso.substr(0,10),jam:iso.substr(11,8),h:Number(iso.substr(11,2))}}
+function api(p,ms){
+  return new Promise(function(res,rej){
+    var cb='jp_'+Date.now()+'_'+Math.floor(Math.random()*10000),to,s;
+    window[cb]=function(r){clearTimeout(to);delete window[cb];s.remove();res(r)};
+    var q=[];for(var k in p){var v=p[k];if(v==null)v='';q.push(encodeURIComponent(k)+'='+encodeURIComponent(v))}
+    q.push('callback='+cb);
+    s=document.createElement('script');s.src=EXEC+'?'+q.join('&');
+    s.onerror=function(){clearTimeout(to);delete window[cb];s.remove();rej(new Error('offline'))};
+    to=setTimeout(function(){delete window[cb];s.remove();rej(new Error('timeout'))},ms||20000);
+    document.head.appendChild(s);
+  });
+}
+function sesi(){
+  try{
+    var r=localStorage.getItem('portal_sesi_tetap');if(!r)return null;
+    var o=JSON.parse(r);if(Date.now()-o.t>12*3600*1000)return null;
+    return typeof o.data==='string'?JSON.parse(o.data):o.data;
+  }catch(e){return null}
+}
+function muatLib(url,sudah){
+  return new Promise(function(res,rej){
+    if(sudah())return res();
+    var sc=document.createElement('script');sc.src=url;sc.onload=function(){res()};sc.onerror=function(){rej(new Error('lib'))};
+    document.head.appendChild(sc);
+  });
+}
+function bunyi(ok){
+  try{
+    if(navigator.vibrate)navigator.vibrate(ok?80:[60,60,60]);
+    var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+    var c=new C(),o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);o.frequency.value=ok?880:300;g.gain.value=0.15;
+    o.start();o.stop(c.currentTime+(ok?0.12:0.3));
+  }catch(e){}
+}
+function init(){
+  user=sesi();
+  if(!user||['Guru','Admin'].indexOf(user.peran)<0){
+    $('app').style.display='none';$('tolak').style.display='block';
+    if(user)$('tolak-det').textContent='Peran akun ini tidak diizinkan memakai halaman Gerbang.';
+    $('who').textContent='Belum login';return;
+  }
+  $('who').textContent=user.nama+' ('+user.peran+')';
+  setJenis(waktu().h>=11?'pulang':'datang');
+  renderRiwayat();renderAntrian();muatPeta();muatInfo();kirimAntrian();
+  setInterval(kirimAntrian,20000);
+}
+function setJenis(j){jenis=j;$('j-datang').classList.toggle('aktif',j==='datang');$('j-pulang').classList.toggle('aktif',j==='pulang')}
+async function muatPeta(){
+  try{
+    var r=await api({action:'getKartuSiswa'});
+    if(r&&r.ok){peta={};r.data.forEach(function(s){peta[s.kode]=s});simpan('gb_peta',peta);return}
+  }catch(e){}
+  peta=baca('gb_peta',{});
+}
+async function muatInfo(){
+  var el=$('info');
+  try{
+    var r=await api({action:'getGerbangHariIni'});
+    if(!r||!r.ok){el.className='info';el.textContent=(r&&r.msg)||'Gagal memuat info';return}
+    liburAktif=!!r.libur;
+    if(r.libur){el.className='info libur';el.innerHTML='🏖️ Hari ini libur: '+esc(r.libur)+'. Pencatatan dimatikan.';return}
+    el.className='info';
+    var nama=String(user.nama||'').trim().toLowerCase();
+    var ada=r.piket.some(function(x){return String(x).trim().toLowerCase()===nama});
+    var h='<b>'+r.hari+', '+r.tanggal+'</b><br>Piket hari ini: '+(r.piket.length?esc(r.piket.join(', ')):'belum diatur');
+    if(r.piket.length&&!ada&&user.peran!=='Admin')h+='<br><span style="color:#B45309">Anda bukan jadwal piket hari ini (tetap bisa mencatat).</span>';
+    el.innerHTML=h;
+  }catch(e){el.className='info';el.textContent='Tidak ada sinyal. Pemindaian tetap bisa, data dikirim otomatis saat sinyal kembali.'}
+}
+function pesanKamera(t){$('kam-pesan').textContent=t}
+async function toggleKamera(){if(stream)hentikanKamera();else await mulaiKamera()}
+async function mulaiKamera(){
+  if(liburAktif){alert('Hari ini libur, pencatatan dimatikan');return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){pesanKamera('Browser ini tidak mendukung kamera. Pakai kolom kode manual.');return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  }catch(e){
+    stream=null;
+    pesanKamera('Kamera tidak bisa dibuka ('+(e&&e.name?e.name:'error')+'). Izinkan akses kamera lewat ikon gembok di sebelah alamat, lalu coba lagi.');
+    return;
+  }
+  var v=$('video');v.srcObject=stream;
+  try{await v.play()}catch(e){}
+  $('kam').classList.add('nyala');$('btn-kam').textContent='⏹ Matikan Kamera';
+  detector=null;
+  if('BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(e){detector=null}}
+  if(!detector){
+    try{await muatLib('https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js',function(){return window.jsQR})}
+    catch(e){pesanKamera('Pustaka pemindai gagal dimuat (cek sinyal).');hentikanKamera();return}
+  }
+  if(loop)clearInterval(loop);
+  loop=setInterval(pindaiBingkai,250);
+}
+function hentikanKamera(){
+  if(loop){clearInterval(loop);loop=null}
+  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+  $('video').srcObject=null;$('kam').classList.remove('nyala');
+  $('btn-kam').textContent='📷 Nyalakan Kamera';pesanKamera('Kamera belum dinyalakan');
+}
+async function pindaiBingkai(){
+  var v=$('video');
+  if(!v||v.readyState<2||sibuk)return;
+  sibuk=true;
+  try{
+    var kode='';
+    if(detector){var h=await detector.detect(v);if(h.length)kode=h[0].rawValue}
+    else if(window.jsQR){
+      var c=$('canvas'),lebar=Math.min(480,v.videoWidth),tinggi=Math.round(v.videoHeight*lebar/v.videoWidth);
+      c.width=lebar;c.height=tinggi;
+      var x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,lebar,tinggi);
+      var d=x.getImageData(0,0,lebar,tinggi),r=jsQR(d.data,d.width,d.height);
+      if(r)kode=r.data;
+    }
+    if(kode){var now=Date.now();if(!(kode===jedaKode&&now-jedaWaktu<3000)){jedaKode=kode;jedaWaktu=now;proses(kode)}}
+  }catch(e){}
+  sibuk=false;
+}
+function manual(){
+  var el=$('manual'),v=String(el.value||'').trim();
+  if(!v)return;
+  var kode=v;
+  if(v.indexOf('LPM|')!==0){
+    kode='';var nisn=v.replace(/^0+/,'');
+    Object.keys(peta).forEach(function(k){if(String(peta[k].nisn).replace(/^0+/,'')===nisn)kode=k});
+    if(!kode){tampil('gagal','NISN tidak ditemukan','Periksa lagi atau muat ulang halaman saat ada sinyal');bunyi(false);return}
+  }
+  el.value='';proses(kode);
+}
+function tampil(tipe,judul,ket){var e=$('hasil');e.className='hasil '+tipe;e.innerHTML='<b>'+esc(judul)+'</b>'+esc(ket||'')}
+function proses(kode){
+  kode=String(kode||'').trim();
+  if(liburAktif){tampil('gagal','Hari libur','Pencatatan dimatikan hari ini');bunyi(false);return}
+  if(kode.indexOf('LPM|')!==0){tampil('gagal','QR tidak dikenali','Bukan kartu siswa SMP LPM Mano');bunyi(false);return}
+  var w=waktu(),sis=peta[kode]||null;
+  var nama=sis?sis.nama:'NISN '+kode.split('|')[1],kelas=sis?sis.kelas:'';
+  var lokal=baca('gb_lokal',{}),bersih={};
+  Object.keys(lokal).forEach(function(k){if(k.indexOf(w.tgl)===0)bersih[k]=lokal[k]});
+  lokal=bersih;
+  var key=w.tgl+'|'+jenis+'|'+kode,label=jenis==='datang'?'Datang':'Pulang';
+  if(lokal[key]){simpan('gb_lokal',lokal);tampil('sudah',nama,(kelas?kelas+' • ':'')+label+' sudah tercatat pukul '+lokal[key].substr(0,5));bunyi(false);return}
+  lokal[key]=w.jam;simpan('gb_lokal',lokal);
+  var q=baca('gb_antrian',[]);
+  q.push({kode:kode,jenis:jenis,tanggal:w.tgl,jam:w.jam,guru:user.nama,nama:nama,coba:0});
+  simpan('gb_antrian',q);
+  var rw=baca('gb_riwayat',[]);rw.unshift({nama:nama,kelas:kelas,jenis:jenis,jam:w.jam});simpan('gb_riwayat',rw.slice(0,8));
+  tampil('ok',nama,(kelas?kelas+' • ':'')+label+' pukul '+w.jam.substr(0,5));
+  bunyi(true);renderRiwayat();renderAntrian();kirimAntrian();
+}
+function renderRiwayat(){
+  var rw=baca('gb_riwayat',[]),e=$('riwayat');
+  if(!rw.length){e.innerHTML='<div class="sub">Belum ada pindaian.</div>';return}
+  e.innerHTML=rw.map(function(x){return '<div class="baris"><span><b>'+esc(x.nama)+'</b> <small>'+esc(x.kelas)+'</small></span><span class="badge '+x.jenis+'">'+(x.jenis==='datang'?'Datang':'Pulang')+' '+String(x.jam).substr(0,5)+'</span></div>'}).join('');
+}
+function renderAntrian(){
+  var q=baca('gb_antrian',[]),g=baca('gb_gagal',[]);
+  var h=q.length?'⏳ '+q.length+' pindaian menunggu terkirim (otomatis saat ada sinyal)':'✅ Semua pindaian sudah terkirim ke portal';
+  if(g.length)h+='<br><span style="color:#B91C1C">Tidak tercatat: '+g.map(esc).join('; ')+' <a href="#" onclick="bersihGagal();return false">tutup</a></span>';
+  $('antrian').innerHTML=h;
+}
+function bersihGagal(){simpan('gb_gagal',[]);renderAntrian()}
+async function kirimAntrian(){
+  if(mengirim)return;mengirim=true;
+  try{
+    var q=baca('gb_antrian',[]);
+    while(q.length){
+      var it=q[0],r=null;
+      try{r=await api({action:'catatGerbang',kode:it.kode,jenis:it.jenis,tanggal:it.tanggal,jam:it.jam,guru:it.guru},15000)}catch(e){break}
+      if(!r)break;
+      if(r.ok){q.shift();simpan('gb_antrian',q);renderAntrian();continue}
+      it.coba=(it.coba||0)+1;
+      if(r.libur||it.coba>=5){var g=baca('gb_gagal',[]);g.push(it.nama+' ('+(r.msg||'gagal')+')');simpan('gb_gagal',g);q.shift();simpan('gb_antrian',q);renderAntrian();continue}
+      simpan('gb_antrian',q);break;
+    }
+  }finally{mengirim=false;renderAntrian()}
+}
+async function rekap(){
+  var el=$('rekap');el.textContent='Memuat…';
+  try{
+    var r=await api({action:'getGerbangHariIni'});
+    if(!r||!r.ok){el.textContent=(r&&r.msg)||'Gagal memuat';return}
+    if(r.libur){el.textContent='Hari ini libur: '+r.libur;return}
+    var arr=jenis==='datang'?r.belumDatang:r.belumPulang,judul=jenis==='datang'?'Belum dipindai datang':'Sudah datang, belum pulang';
+    el.innerHTML='<div class="sub"><b>'+judul+' ('+arr.length+' dari '+r.total+' siswa)</b></div>'+(arr.length?arr.map(function(s){return '<div class="baris"><span>'+esc(s.nama)+' <small>'+esc(s.kelas)+'</small></span></div>'}).join(''):'<div class="sub">Tidak ada. 🎉</div>');
+  }catch(e){el.textContent='Gagal terhubung. Coba lagi saat ada sinyal.'}
+}
+init();
+</script>
+</body>
+</html>
